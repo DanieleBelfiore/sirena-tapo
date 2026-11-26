@@ -1,0 +1,5 @@
+build/
+*.jks
+*.keystore
+.DS_Store
+.claude/settings.local.json

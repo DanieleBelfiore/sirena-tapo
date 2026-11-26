@@ -1,0 +1,31 @@
+name: CI
+
+# Manual only (Actions tab > CI > Run workflow): no automatic runs on push or pull request.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Filter tests
+        run: ./test.sh
+
+      - name: Android SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;37.0.0" "platforms;android-36" >/dev/null
+
+      # CI signs with a throwaway debug key: the APK proves the build, releases are built locally.
+      - name: Build APK
+        run: ./build.sh
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: sirena-tapo-apk
+          path: build/sirena-tapo.apk
+          retention-days: 7
